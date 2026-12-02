@@ -79,7 +79,7 @@ fn typeface() -> NavigationScreen<Msg> {
     NavigationScreen::new(
         List::new().push(ListRow::new("Typeface").value(FONTS[1]).on_tap(Msg::Open)),
     )
-    .overlay(
+    .cover(
         Modal::picker("Typeface", FONTS)
             .selected(1)
             .on_select(Msg::Chose)
@@ -98,7 +98,7 @@ fn library() -> List<Msg> {
 
 /// "Delete this book?", asked about the second book.
 fn confirm() -> NavigationScreen<Msg> {
-    NavigationScreen::new(library()).overlay(
+    NavigationScreen::new(library()).cover(
         Modal::confirm("Delete this book?", ["Delete", "Keep"])
             .on_select(Msg::Answer)
             .scrim(Scrim::Dim),
@@ -107,7 +107,7 @@ fn confirm() -> NavigationScreen<Msg> {
 
 /// The action menu built with `Modal::new`.
 fn actions() -> NavigationScreen<Msg> {
-    NavigationScreen::new(library()).overlay(
+    NavigationScreen::new(library()).cover(
         Modal::new("Middlemarch", ACTIONS)
             .on_select(Msg::Action)
             .scrim(Scrim::Dim),
@@ -129,7 +129,7 @@ fn sleep_after(scrim: Scrim) -> NavigationScreen<Msg> {
             )
             .push(ListRow::new("Free heap").value("182 KB")),
     )
-    .overlay(
+    .cover(
         Modal::picker("Sleep after", DELAYS)
             .selected(1)
             .on_select(Msg::SleepAfter)

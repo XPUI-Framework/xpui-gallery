@@ -63,7 +63,7 @@ use gallery::typeface::Typefaces;
 use gallery::{DevelopersScreen, Menu};
 use gallery::{metrics_for, wire};
 use xpui::host::RowField;
-use xpui::{App, Button, Rect};
+use xpui::{App, Button, Rect, Screen};
 use xpui_boards_core::Board;
 use xpui_eg::{Backend, Palette};
 use xpui_screenshot::{Framebuffer, check_screenshot};
@@ -121,6 +121,14 @@ enum Header {
     /// because it is counted. What covers the picker instead is its own
     /// before-and-after comparison and its eight goldens.
     Overlaid,
+}
+
+/// `screen` as a person reaches it: pushed over the menu, so its bar leads
+/// with the way back.
+fn opened<S: Screen + 'static>(screen: S) -> App {
+    let mut app = App::new(Menu::new());
+    app.push(screen);
+    app
 }
 
 /// Captures `screen` on all eight boards, and reports **every** one that
@@ -311,7 +319,7 @@ fn the_menu_on_every_board() {
 #[test]
 fn the_controls_example_on_every_board() {
     on_every_board("controls", Header::Titled, |_backend, _board| {
-        App::new(Controls::new()).render();
+        opened(Controls::new()).render();
         Ok(())
     });
 }
@@ -332,7 +340,7 @@ fn the_controls_example_on_every_board() {
 #[test]
 fn a_value_open_for_editing_on_every_board() {
     on_every_board("controls_open", Header::Titled, |backend, board| {
-        let mut app = App::new(Controls::new());
+        let mut app = opened(Controls::new());
         app.render();
 
         // Down onto the slider, then Confirm — which opens it on a board with
@@ -348,7 +356,7 @@ fn a_value_open_for_editing_on_every_board() {
 
         // The control frame: the same screen with nothing focused and nothing
         // open. Without it "these pixels" is a picture rather than a claim.
-        App::new(Controls::new()).render();
+        opened(Controls::new()).render();
         let closed = backend.with_display(|frame| frame.ink().to_vec());
 
         // Put the state under test back, since that comparison repainted.
@@ -373,7 +381,7 @@ fn a_value_open_for_editing_on_every_board() {
 #[test]
 fn the_lists_example_on_every_board() {
     on_every_board("lists", Header::Titled, |_backend, _board| {
-        App::new(Lists::new()).render();
+        opened(Lists::new()).render();
         Ok(())
     });
 }
@@ -381,7 +389,7 @@ fn the_lists_example_on_every_board() {
 #[test]
 fn the_dialogs_example_on_every_board() {
     on_every_board("dialogs", Header::Titled, |_backend, _board| {
-        App::new(Dialogs::new()).render();
+        opened(Dialogs::new()).render();
         Ok(())
     });
 }
@@ -401,7 +409,7 @@ fn the_dialogs_example_on_every_board() {
 #[test]
 fn the_picker_on_every_board() {
     on_every_board("picker", Header::Overlaid, |backend, _board| {
-        let mut app = App::new(Dialogs::new());
+        let mut app = opened(Dialogs::new());
         app.render();
         let closed = backend.with_display(|frame| frame.ink().to_vec());
 
@@ -425,7 +433,7 @@ fn the_picker_on_every_board() {
 #[test]
 fn the_scrolling_example_on_every_board() {
     on_every_board("scrolling", Header::Titled, |backend, board| {
-        App::new(Scrolling::new()).render();
+        opened(Scrolling::new()).render();
 
         let metrics = metrics_for(board);
         let (top, band) = content_band(board);
@@ -451,7 +459,7 @@ fn the_scrolling_example_on_every_board() {
 #[test]
 fn the_text_example_on_every_board() {
     on_every_board("text", Header::Titled, |_backend, _board| {
-        App::new(TextSizes::new()).render();
+        opened(TextSizes::new()).render();
         Ok(())
     });
 }
@@ -461,7 +469,7 @@ fn the_text_example_on_every_board() {
 #[test]
 fn the_typeface_example_on_every_board() {
     on_every_board("typeface", Header::Titled, |_backend, _board| {
-        App::new(Typefaces::new(FAMILIES)).render();
+        opened(Typefaces::new(FAMILIES)).render();
         Ok(())
     });
 }
@@ -478,7 +486,7 @@ fn the_typeface_example_on_every_board() {
 #[test]
 fn the_developers_example_on_every_board() {
     on_every_board("developers", Header::Titled, |_backend, _board| {
-        App::new(DevelopersScreen::new()).render();
+        opened(DevelopersScreen::new()).render();
         Ok(())
     });
 }
@@ -502,7 +510,7 @@ fn opening_an_example_from_the_menu_on_every_board() {
 
     for board in gallery::boards::ALL {
         let direct = install(board);
-        App::new(Controls::new()).render();
+        opened(Controls::new()).render();
         let expected = direct.with_display(|frame| frame.ink().to_vec());
 
         let arrived = install(board);

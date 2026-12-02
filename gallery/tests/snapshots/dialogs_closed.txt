@@ -1,5 +1,6 @@
 clear
-header      title="Dialogs" subtitle=-
-list        (16,60 448x40) rows=1 selected=0
+rect        (0,57 480x1) filled
+text        (16,19) "Dialogs" font=1003 bold
+list        (16,67 448x40) rows=1 selected=0
   row 0  title="Typeface" subtitle=- value="Serif"
 hints       back=- confirm=- previous=- next=-

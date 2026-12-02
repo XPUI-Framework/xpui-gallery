@@ -27,10 +27,12 @@ fn serial() -> MutexGuard<'static, ()> {
 
 /// Renders one screen on its own and compares it against its golden.
 fn snapshot<S: Screen + 'static>(name: &str, screen: S) {
-    testing::install();
+    // A root inside an `App` of its own: whether the bar shows a way back
+    // depends on whose stack it is, and another test may have left an `App`'s.
+    let _guard = serial();
+    let mut app = App::new(screen);
     testing::reset();
-    let mut runtime = Runtime::new(screen);
-    runtime.render();
+    app.render();
     testing::assert_snapshot(name);
 }
 
@@ -115,8 +117,11 @@ fn every_example_opens_and_closes() {
         app.tick();
         assert_eq!(app.depth(), 2, "{example:?} did not open from row {index}");
 
-        // It must survive a frame and a paint.
+        // It must survive a frame and a paint. A frame of its own: the fake
+        // keeps the Confirm that opened it until told the frame is over, which
+        // hardware does by itself.
         app.render();
+        testing::next_frame();
         app.tick();
 
         testing::press(Button::Back);
