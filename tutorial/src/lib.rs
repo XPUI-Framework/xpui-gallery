@@ -125,7 +125,7 @@ impl Screen for SleepTimer {
         .hints(Hint::Standard, Hint::Standard, Hint::None, Hint::None)
         // A dialog captures input: nothing behind it is reachable while it is
         // in the tree. This screen decides only whether it is there.
-        .overlay_if(
+        .cover_if(
             self.picking,
             Modal::picker("Sleep after", PRESETS)
                 .selected(nearest_preset(self.minutes))

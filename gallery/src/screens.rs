@@ -218,7 +218,7 @@ impl Screen for Dialogs {
         // A dialog captures input: nothing behind it can be reached, and the
         // side buttons walk its options rather than the list underneath. A
         // screen decides only whether it is in the tree.
-        .overlay_if(
+        .cover_if(
             self.open,
             Modal::picker("Typeface", FONTS)
                 .selected(self.font)

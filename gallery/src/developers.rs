@@ -196,7 +196,7 @@ impl Screen for DevelopersScreen {
         ]))
         // An overlay, not content: the scroll view must not clip it and it must
         // not scroll away with the rows underneath.
-        .overlay_if(
+        .cover_if(
             self.picking,
             Modal::picker(MEMORY_TITLE, UNIT_LABELS)
                 .selected(self.units_index())
